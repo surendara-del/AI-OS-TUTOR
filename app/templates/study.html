@@ -1,0 +1,831 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    /* ════════════════════════════════════════════════════════
+   Study / Chat Mode — ChatGPT-style layout
+   ════════════════════════════════════════════════════════ */
+
+    /* Override container padding for full-height layout */
+    .container {
+        padding-bottom: 0;
+        max-width: 100%;
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .study-layout {
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        height: calc(100vh - 73px);
+        /* 73px = navbar height */
+        overflow: hidden;
+    }
+
+    /* ── Sidebar ─────────────────────────────────────── */
+    .study-sidebar {
+        background: #0d1117;
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        padding: 20px 16px;
+        gap: 8px;
+    }
+
+    .sidebar-section {
+        margin-bottom: 16px;
+    }
+
+    .sidebar-label {
+        font-size: .68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .1em;
+        color: var(--text-muted);
+        padding: 0 8px;
+        margin-bottom: 8px;
+    }
+
+    .score-chip {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 14px;
+        background: var(--grad-card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        margin-bottom: 12px;
+    }
+
+    .score-chip .chip-score {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 1.6rem;
+        font-weight: 800;
+        background: var(--grad-main);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        line-height: 1;
+    }
+
+    .score-chip .chip-meta {
+        font-size: .75rem;
+        color: var(--text-muted);
+    }
+
+    .score-chip .chip-level {
+        font-size: .78rem;
+        font-weight: 600;
+        color: var(--accent-blue);
+        margin-top: 2px;
+    }
+
+    .sidebar-unit-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid transparent;
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--text-muted);
+        font-family: 'Inter', sans-serif;
+        font-size: .82rem;
+        font-weight: 500;
+        cursor: pointer;
+        text-align: left;
+        transition: var(--transition);
+        text-decoration: none;
+    }
+
+    .sidebar-unit-btn:hover {
+        background: rgba(59, 130, 246, .07);
+        color: var(--text-primary);
+        border-color: rgba(59, 130, 246, .2);
+    }
+
+    .sidebar-unit-btn.active {
+        background: rgba(59, 130, 246, .12);
+        color: var(--accent-blue);
+        border-color: rgba(59, 130, 246, .3);
+        font-weight: 600;
+    }
+
+    .sidebar-unit-num {
+        width: 22px;
+        height: 22px;
+        min-width: 22px;
+        border-radius: 6px;
+        background: rgba(59, 130, 246, .15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .7rem;
+        font-weight: 800;
+        color: var(--accent-blue);
+    }
+
+    .sidebar-divider {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 8px 0;
+    }
+
+    .sidebar-action {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 12px;
+        border-radius: var(--radius-sm);
+        color: var(--text-muted);
+        font-size: .82rem;
+        font-weight: 500;
+        cursor: pointer;
+        text-decoration: none;
+        transition: var(--transition);
+    }
+
+    .sidebar-action:hover {
+        background: rgba(255, 255, 255, .05);
+        color: var(--text-primary);
+    }
+
+    /* ── Chat Area ───────────────────────────────────── */
+    .study-main {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: var(--bg-primary);
+    }
+
+    /* Chat header bar */
+    .chat-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 28px;
+        border-bottom: 1px solid var(--border);
+        background: rgba(22, 29, 46, .5);
+        backdrop-filter: blur(12px);
+        flex-shrink: 0;
+    }
+
+    .chat-title {
+        font-family: 'Space Grotesk', sans-serif;
+        font-weight: 700;
+        font-size: 1rem;
+        color: var(--text-primary);
+    }
+
+    .chat-subtitle {
+        font-size: .75rem;
+        color: var(--text-muted);
+        margin-top: 2px;
+    }
+
+    .chat-badges {
+        display: flex;
+        gap: 8px;
+    }
+
+    /* Messages */
+    .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 28px 10vw;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        scroll-behavior: smooth;
+    }
+
+    .chat-messages::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    .chat-messages::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .chat-messages::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 50px;
+    }
+
+    /* Message rows */
+    .msg-row {
+        display: flex;
+        align-items: flex-end;
+        gap: 12px;
+        animation: fadeUp .3s ease both;
+    }
+
+    .msg-row.user {
+        flex-direction: row-reverse;
+    }
+
+    .msg-row.agent {
+        flex-direction: row;
+    }
+
+    /* Avatar */
+    .msg-avatar {
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+
+    .msg-row.agent .msg-avatar {
+        background: var(--grad-main);
+    }
+
+    .msg-row.user .msg-avatar {
+        background: rgba(255, 255, 255, .08);
+        border: 1px solid var(--border);
+    }
+
+    /* Bubble */
+    .msg-bubble {
+        max-width: 72%;
+        padding: 14px 18px;
+        border-radius: 18px;
+        font-size: .95rem;
+        line-height: 1.75;
+        word-break: break-word;
+    }
+
+    /* While streaming: monospace raw text */
+    .msg-bubble.streaming {
+        white-space: pre-wrap;
+        font-family: 'Inter', monospace;
+    }
+
+    .msg-row.agent .msg-bubble {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-bottom-left-radius: 4px;
+        color: var(--text-primary);
+    }
+
+    .msg-row.user .msg-bubble {
+        background: var(--grad-main);
+        color: #fff;
+        border-bottom-right-radius: 4px;
+        box-shadow: 0 4px 14px rgba(59, 130, 246, .3);
+        white-space: pre-wrap;
+    }
+
+    /* ── Markdown prose inside agent bubbles ── */
+    .msg-bubble h1,
+    .msg-bubble h2,
+    .msg-bubble h3,
+    .msg-bubble h4 {
+        font-family: 'Space Grotesk', sans-serif;
+        color: var(--text-primary);
+        margin: 16px 0 6px;
+        line-height: 1.3;
+    }
+
+    .msg-bubble h3 {
+        font-size: 1.05rem;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 4px;
+    }
+
+    .msg-bubble h4 {
+        font-size: .95rem;
+        color: var(--accent-blue);
+    }
+
+    .msg-bubble p {
+        margin: 8px 0;
+    }
+
+    .msg-bubble ul,
+    .msg-bubble ol {
+        padding-left: 22px;
+        margin: 8px 0;
+    }
+
+    .msg-bubble li {
+        margin: 4px 0;
+    }
+
+    .msg-bubble strong {
+        color: var(--text-primary);
+        font-weight: 700;
+    }
+
+    .msg-bubble em {
+        color: var(--accent-cyan);
+        font-style: italic;
+    }
+
+    .msg-bubble code {
+        background: rgba(255, 255, 255, .08);
+        padding: 2px 6px;
+        border-radius: 5px;
+        font-size: .87em;
+        font-family: 'Courier New', monospace;
+        color: var(--accent-green);
+    }
+
+    .msg-bubble pre {
+        background: rgba(0, 0, 0, .4);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 14px 16px;
+        overflow-x: auto;
+        margin: 12px 0;
+    }
+
+    .msg-bubble pre code {
+        background: none;
+        padding: 0;
+        color: #a3e635;
+    }
+
+    .msg-bubble hr {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 14px 0;
+    }
+
+    .msg-bubble blockquote {
+        border-left: 3px solid var(--accent-blue);
+        padding: 6px 14px;
+        color: var(--text-secondary);
+        background: rgba(59, 130, 246, .05);
+        border-radius: 0 8px 8px 0;
+        margin: 10px 0;
+    }
+
+    /* Typing indicator */
+    .typing-dots {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 4px;
+    }
+
+    .typing-dots span {
+        width: 7px;
+        height: 7px;
+        background: var(--accent-blue);
+        border-radius: 50%;
+        animation: bounce 1.2s infinite;
+    }
+
+    .typing-dots span:nth-child(2) {
+        animation-delay: .2s;
+    }
+
+    .typing-dots span:nth-child(3) {
+        animation-delay: .4s;
+    }
+
+    @keyframes bounce {
+
+        0%,
+        60%,
+        100% {
+            transform: translateY(0);
+            opacity: .5;
+        }
+
+        30% {
+            transform: translateY(-6px);
+            opacity: 1;
+        }
+    }
+
+    /* Date/time separator */
+    .msg-separator {
+        text-align: center;
+        color: var(--text-muted);
+        font-size: .72rem;
+        font-weight: 600;
+        padding: 12px 0;
+    }
+
+    /* ── Input Area ──────────────────────────────────── */
+    .chat-input-area {
+        padding: 16px 10vw 24px;
+        border-top: 1px solid var(--border);
+        background: rgba(10, 13, 20, .95);
+        flex-shrink: 0;
+    }
+
+    .chat-input-wrap {
+        display: flex;
+        align-items: flex-end;
+        gap: 12px;
+        background: var(--bg-card);
+        border: 1.5px solid var(--border);
+        border-radius: 16px;
+        padding: 10px 14px;
+        transition: var(--transition);
+    }
+
+    .chat-input-wrap:focus-within {
+        border-color: var(--accent-blue);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, .15);
+    }
+
+    .chat-textarea {
+        flex: 1;
+        background: none;
+        border: none;
+        outline: none;
+        color: var(--text-primary);
+        font-family: 'Inter', sans-serif;
+        font-size: .95rem;
+        line-height: 1.5;
+        resize: none;
+        min-height: 24px;
+        max-height: 180px;
+        overflow-y: auto;
+    }
+
+    .chat-textarea::placeholder {
+        color: var(--text-muted);
+    }
+
+    .chat-send-btn {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        background: var(--grad-main);
+        border: none;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: var(--transition);
+        color: #fff;
+        font-size: 16px;
+    }
+
+    .chat-send-btn:hover {
+        transform: scale(1.08);
+        box-shadow: 0 4px 12px rgba(59, 130, 246, .4);
+    }
+
+    .chat-send-btn:disabled {
+        opacity: .4;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .input-hint {
+        text-align: center;
+        font-size: .72rem;
+        color: var(--text-muted);
+        margin-top: 8px;
+    }
+
+    /* Responsive */
+    @media (max-width: 700px) {
+        .study-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .study-sidebar {
+            display: none;
+        }
+
+        .chat-messages {
+            padding: 20px 16px;
+        }
+
+        .chat-input-area {
+            padding: 12px 16px 20px;
+        }
+
+        .msg-bubble {
+            max-width: 85%;
+        }
+    }
+</style>
+
+<!-- ══ Layout ══════════════════════════════════════════════════════════ -->
+<div class="study-layout">
+
+    <!-- Sidebar -->
+    <aside class="study-sidebar">
+
+        <div class="sidebar-section">
+            <div class="sidebar-label">Your Result</div>
+            <div class="score-chip">
+                <div>
+                    <div class="chip-score">{{ score }}%</div>
+                    <div class="chip-meta">Diagnostic Score</div>
+                    <div class="chip-level">Level {{ level }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            <div class="sidebar-label">Units</div>
+            {% for u in units %}
+            <a class="sidebar-unit-btn {% if u.id == unit_id %}active{% endif %}" href="/study/{{ u.id }}"
+                title="{{ u.title }}">
+                <span class="sidebar-unit-num">{{ u.id }}</span>
+                <span>{{ u.title | replace('UNIT I - ', '') | replace('UNIT II - ', '') | replace('UNIT III - ','') |
+                    replace('UNIT IV - ','') | replace('UNIT V - ','') }}</span>
+            </a>
+            {% endfor %}
+        </div>
+
+        <hr class="sidebar-divider" />
+
+        <a class="sidebar-action" href="/diagnostic">📋 Retake Diagnostic</a>
+        <a class="sidebar-action" href="/progress">📈 Progress</a>
+        <a class="sidebar-action" href="/">🏠 Syllabus</a>
+
+    </aside>
+
+    <!-- Chat Main -->
+    <div class="study-main">
+
+        <!-- Header -->
+        <div class="chat-header">
+            <div>
+                <div class="chat-title">🎓 Agent Aadhi — Study Mode</div>
+                <div class="chat-subtitle">{{ unit_title }}</div>
+            </div>
+            <div class="chat-badges">
+                <span class="tag tag-purple">{{ level }}</span>
+                {% if mode == 'unit' %}
+                <a href="/topic/{{ unit_id }}/quiz" class="btn btn-sm btn-secondary"
+                    style="padding:6px 14px;font-size:.75rem">Quiz →</a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Messages -->
+        <div class="chat-messages" id="chat-messages">
+            <div class="msg-separator">Study session started</div>
+            <!-- AI and user messages injected here by JS -->
+        </div>
+
+        <!-- Input -->
+        <div class="chat-input-area">
+            <div class="chat-input-wrap">
+                <textarea id="user-input" class="chat-textarea" placeholder="Ask anything about Operating Systems…"
+                    rows="1" autofocus></textarea>
+                <button class="chat-send-btn" id="send-btn" title="Send (Enter)">➤</button>
+            </div>
+            <div class="input-hint">Press <kbd
+                    style="background:rgba(255,255,255,.08);padding:1px 6px;border-radius:4px;font-size:.7rem">Enter</kbd>
+                to send &nbsp;·&nbsp; <kbd
+                    style="background:rgba(255,255,255,.08);padding:1px 6px;border-radius:4px;font-size:.7rem">Shift+Enter</kbd>
+                for new line</div>
+        </div>
+
+    </div>
+</div>
+
+<!-- marked.js for Markdown rendering -->
+<script src="https://cdn.jsdelivr.net/npm/marked@9/marked.min.js"></script>
+
+<!-- ══ Script ═══════════════════════════════════════════════════════════ -->
+<script>
+    // ── Configure marked.js ─────────────────────────────────────────────
+    marked.setOptions({
+        breaks: true,       // single \n → <br>
+        gfm: true,          // GitHub-flavoured markdown
+        headerIds: false,
+    });
+
+    const SYSTEM_PROMPT = {{ system_prompt_json | safe }};
+    const CHAT_KEY = "{{ unit_id }}-{{ mode }}";
+    const messagesEl = document.getElementById('chat-messages');
+    const inputEl = document.getElementById('user-input');
+    const sendBtn = document.getElementById('send-btn');
+
+    let history = [];
+    let isStreaming = false;
+
+    // Add blink keyframe once
+    const _ks = document.createElement('style');
+    _ks.textContent = `@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }`;
+    document.head.appendChild(_ks);
+
+    // ── Helpers ─────────────────────────────────────────────────────────
+
+    function scrollBottom() { messagesEl.scrollTop = messagesEl.scrollHeight; }
+
+    function renderMarkdown(text) {
+        // marked.parse produces safe HTML from markdown
+        return marked.parse(text);
+    }
+
+    /** Append a fully-formed (non-streaming) message bubble */
+    function appendMessage(role, text) {
+        const row = document.createElement('div');
+        row.className = `msg-row ${role === 'user' ? 'user' : 'agent'}`;
+        const avatar = document.createElement('div');
+        avatar.className = 'msg-avatar';
+        avatar.textContent = role === 'user' ? '🧑' : '🎓';
+        const bubble = document.createElement('div');
+        bubble.className = 'msg-bubble';
+        if (role === 'user') {
+            bubble.textContent = text;          // plain text for user bubbles
+        } else {
+            bubble.innerHTML = renderMarkdown(text);  // rendered markdown for agent
+        }
+        row.appendChild(avatar);
+        row.appendChild(bubble);
+        messagesEl.appendChild(row);
+        scrollBottom();
+        return bubble;
+    }
+
+    function showTyping() {
+        const row = document.createElement('div');
+        row.className = 'msg-row agent';
+        row.id = 'typing-row';
+        const avatar = document.createElement('div');
+        avatar.className = 'msg-avatar';
+        avatar.textContent = '🎓';
+        const bubble = document.createElement('div');
+        bubble.className = 'msg-bubble';
+        bubble.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
+        row.appendChild(avatar);
+        row.appendChild(bubble);
+        messagesEl.appendChild(row);
+        scrollBottom();
+        return row;
+    }
+
+    function removeTyping() {
+        const el = document.getElementById('typing-row');
+        if (el) el.remove();
+    }
+
+    // ── FIX: parse an SSE line without stripping space tokens ────────────
+    // `data: ` is always 6 chars; we only remove that prefix, not trailing spaces
+    function parseSseLine(line) {
+        // line format: "data: <content>"
+        if (!line.startsWith('data:')) return null;
+        const raw = line.slice(6);          // skip "data: " (6 chars)
+        if (raw === '[DONE]') return '[DONE]';
+        return raw.replace(/\\n/g, '\n');   // restore escaped newlines
+    }
+
+    // ── Core streaming function ──────────────────────────────────────────
+    async function streamResponse(fetchBody) {
+        const resp = await fetch(`/api/chat/${CHAT_KEY}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(fetchBody),
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+
+        removeTyping();
+
+        // Create bubble in streaming mode (raw text, pre-wrap)
+        const row = document.createElement('div');
+        row.className = 'msg-row agent';
+        const avatar = document.createElement('div');
+        avatar.className = 'msg-avatar';
+        avatar.textContent = '🎓';
+        const bubble = document.createElement('div');
+        bubble.className = 'msg-bubble streaming';   // raw pre-wrap during stream
+        row.appendChild(avatar);
+        row.appendChild(bubble);
+        messagesEl.appendChild(row);
+
+        const CURSOR = '<span id="stream-cursor" style="display:inline-block;width:2px;height:1em;background:var(--accent-blue);margin-left:1px;animation:blink .7s step-end infinite;vertical-align:text-bottom"></span>';
+
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder();
+        let fullText = '';
+        let buffer = '';
+        let done_flag = false;
+
+        while (!done_flag) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop();    // keep the last incomplete chunk
+
+            for (const line of lines) {
+                const token = parseSseLine(line);
+                if (token === null) continue;
+                if (token === '[DONE]') { done_flag = true; break; }
+                fullText += token;
+                // While streaming show plain text + blinking cursor
+                bubble.innerHTML = fullText.replace(/</g, '&lt;').replace(/>/g, '&gt;') + CURSOR;
+                scrollBottom();
+            }
+        }
+
+        // ← Stream complete: NOW render full markdown in one shot (no flicker)
+        bubble.classList.remove('streaming');
+        bubble.innerHTML = renderMarkdown(fullText);
+        scrollBottom();
+
+        return fullText;
+    }
+
+    // ── Send a message ────────────────────────────────────────────────────
+    async function sendMessage(userText) {
+        if (isStreaming || !userText.trim()) return;
+        isStreaming = true;
+        sendBtn.disabled = true;
+        inputEl.disabled = true;
+
+        appendMessage('user', userText);
+        history.push({ role: 'user', content: userText });
+        showTyping();
+
+        try {
+            const fullText = await streamResponse({
+                message: userText,
+                history: history,
+                system_prompt: SYSTEM_PROMPT,
+            });
+            history.push({ role: 'assistant', content: fullText });
+        } catch (err) {
+            removeTyping();
+            appendMessage('agent', '⚠️ Something went wrong. Please try again.');
+            console.error(err);
+        }
+
+        isStreaming = false;
+        sendBtn.disabled = false;
+        inputEl.disabled = false;
+        inputEl.focus();
+        scrollBottom();
+    }
+
+    // ── Event listeners ───────────────────────────────────────────────────
+    sendBtn.addEventListener('click', () => {
+        const txt = inputEl.value.trim();
+        if (!txt) return;
+        inputEl.value = '';
+        autoResize();
+        sendMessage(txt);
+    });
+
+    inputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            const txt = inputEl.value.trim();
+            if (!txt) return;
+            inputEl.value = '';
+            autoResize();
+            sendMessage(txt);
+        }
+    });
+
+    function autoResize() {
+        inputEl.style.height = 'auto';
+        inputEl.style.height = Math.min(inputEl.scrollHeight, 180) + 'px';
+    }
+    inputEl.addEventListener('input', autoResize);
+
+    // ── Auto-open: AI kicks off the conversation on page load ─────────────
+    window.addEventListener('DOMContentLoaded', () => {
+        const openingTrigger = 'Hello!';
+        history.push({ role: 'user', content: openingTrigger });
+
+        (async () => {
+            isStreaming = true;
+            sendBtn.disabled = true;
+            inputEl.disabled = true;
+            showTyping();
+
+            try {
+                const fullText = await streamResponse({
+                    message: openingTrigger,
+                    history: [{ role: 'user', content: openingTrigger }],
+                    system_prompt: SYSTEM_PROMPT,
+                });
+                history.push({ role: 'assistant', content: fullText });
+            } catch (e) {
+                removeTyping();
+                appendMessage('agent', "👋 Hi! I'm Agent Aadhi, your OS tutor. Ask me anything!");
+            }
+
+            isStreaming = false;
+            sendBtn.disabled = false;
+            inputEl.disabled = false;
+            inputEl.focus();
+        })();
+    });
+</script>
+
+{% endblock %}

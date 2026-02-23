@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-header animate-in">
+    <div class="badge">📚 Study</div>
+    <h1>{{ unit.title }}</h1>
+    <p>Content tailored to your cognitive level.</p>
+</div>
+
+<div class="card animate-in" style="margin-bottom:20px">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+        <span class="tag tag-purple">🧠 Level: {{ level }}</span>
+        <span class="tag tag-blue">Unit {{ unit.id }}</span>
+    </div>
+    <hr class="divider" style="margin:0 0 20px" />
+    <div class="content-body">{{ content }}</div>
+</div>
+
+<div class="btn-group animate-in">
+    <a href="/" class="btn btn-secondary">← Back</a>
+    <a href="/topic/{{ unit.id }}/quiz" class="btn btn-primary">
+        ✏️ Take Formative Quiz
+    </a>
+</div>
+
+{% endblock %}

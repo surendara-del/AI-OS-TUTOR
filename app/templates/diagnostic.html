@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-header animate-in">
+  <div class="badge">📋 Assessment</div>
+  <h1>Diagnostic Quiz</h1>
+  <p>Answer all questions honestly. We'll use your results to personalise your learning path.</p>
+</div>
+
+<!-- Progress bar -->
+<div class="quiz-progress animate-in">
+  <div class="progress-header">
+    <span class="progress-label">Quiz Progress</span>
+    <span class="progress-count" id="prog-count">0 / {{ questions|length }} answered</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="prog-bar" style="width:0%"></div>
+  </div>
+</div>
+
+<form method="post" action="/diagnostic/submit" id="quiz-form">
+
+  {% for q in questions %}
+  {% set q_idx = loop.index %}
+  <div class="question-card animate-in" id="qcard-{{ q_idx }}">
+
+    <div class="question-number">{{ q_idx }}</div>
+    <div class="question-text">{{ q.question }}</div>
+
+    <div class="options-grid">
+      {% for key, text in q.choices.items() %}
+      <label class="option-label">
+        <input type="radio" name="q{{ q_idx }}" value="{{ key }}" onchange="updateProgress()" />
+        <span class="option-indicator"></span>
+        <span class="option-key">{{ key }}</span>
+        <span class="option-text">{{ text }}</span>
+      </label>
+      {% endfor %}
+    </div>
+
+  </div>
+  {% endfor %}
+
+  {% if not questions %}
+  <div class="alert alert-warn">
+    ⚠️ Could not load questions. Please try refreshing the page.
+  </div>
+  {% endif %}
+
+  <div class="btn-group">
+    <a href="/" class="btn btn-secondary">← Back</a>
+    <button type="submit" class="btn btn-primary btn-lg" id="submit-btn" disabled>
+      Submit Quiz →
+    </button>
+  </div>
+
+</form>
+
+<script>
+  const total = {{ questions| length }};
+
+  function updateProgress() {
+    const answered = new Set(
+      [...document.querySelectorAll('input[type=radio]:checked')]
+        .map(r => r.name)
+    ).size;
+
+    document.getElementById('prog-count').textContent = answered + ' / ' + total + ' answered';
+    const pct = total > 0 ? (answered / total) * 100 : 0;
+    document.getElementById('prog-bar').style.width = pct + '%';
+    document.getElementById('submit-btn').disabled = (answered < total);
+  }
+
+  // Visual feedback: mark chosen option label with .selected class
+  document.querySelectorAll('input[type=radio]').forEach(radio => {
+    radio.addEventListener('change', function () {
+      const card = this.closest('.question-card');
+      card.querySelectorAll('.option-label').forEach(l => l.classList.remove('selected'));
+      this.closest('.option-label').classList.add('selected');
+    });
+  });
+</script>
+
+{% endblock %}

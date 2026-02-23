@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agent Aadhi — Project Documentation</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700;800&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet" />
+    <style>
+        /* ════════════════════════════════════════════
+       RESET & BASE
+    ════════════════════════════════════════════ */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 15px;
+        }
+
+        :root {
+            --ink: #0f172a;
+            --ink2: #334155;
+            --ink3: #64748b;
+            --border: #e2e8f0;
+            --bg: #f8fafc;
+            --accent: #3b82f6;
+            --accent2: #7c3aed;
+            --green: #059669;
+            --red: #dc2626;
+            --yellow: #d97706;
+            --page-w: 860px;
+            --radius: 10px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            line-height: 1.7;
+        }
+
+        /* ── Print styles ─────────────────────────── */
+        @media print {
+
+            .toc-nav,
+            .print-btn {
+                display: none !important;
+            }
+
+            .page {
+                box-shadow: none;
+                border: none;
+                margin: 0;
+                padding: 48px 56px;
+                page-break-after: always;
+            }
+
+            .page:last-child {
+                page-break-after: auto;
+            }
+
+            body {
+                background: white;
+            }
+        }
+
+        /* ════════════════════════════════════════════
+       SCREEN LAYOUT
+    ════════════════════════════════════════════ */
+
+        /* Sticky ToC sidebar */
+        .toc-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 220px;
+            height: 100vh;
+            background: white;
+            border-right: 1px solid var(--border);
+            padding: 28px 18px;
+            overflow-y: auto;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .toc-logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 800;
+            font-size: 1.05rem;
+            color: var(--accent);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toc-section-label {
+            font-size: .65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .1em;
+            color: var(--ink3);
+            padding: 10px 0 4px;
+        }
+
+        .toc-link {
+            display: block;
+            padding: 5px 10px;
+            border-radius: 6px;
+            color: var(--ink2);
+            text-decoration: none;
+            font-size: .82rem;
+            font-weight: 500;
+            transition: all .15s;
+        }
+
+        .toc-link:hover,
+        .toc-link.active {
+            background: rgba(59, 130, 246, .08);
+            color: var(--accent);
+        }
+
+        .toc-link.h1 {
+            font-weight: 700;
+            font-size: .85rem;
+        }
+
+        .toc-link.h2 {
+            padding-left: 20px;
+        }
+
+        .print-btn {
+            margin-top: auto;
+            padding: 10px 16px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: .82rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            display: block;
+        }
+
+        .print-btn:hover {
+            background: #2563eb;
+        }
+
+        /* Main content area */
+        .doc-wrap {
+            margin-left: 220px;
+            padding: 40px 40px 80px;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+            align-items: center;
+        }
+
+        /* ════════════════════════════════════════════
+       PAGE CARDS
+    ════════════════════════════════════════════ */
+        .page {
+            width: 100%;
+            max-width: var(--page-w);
+            background: white;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, .06);
+            padding: 52px 60px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Watermark page number */
+        .page::after {
+            content: attr(data-page);
+            position: absolute;
+            bottom: 20px;
+            right: 28px;
+            font-size: .72rem;
+            color: var(--ink3);
+            font-weight: 600;
+        }
+
+        /* Accent bar at top of every page */
+        .page::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #3b82f6, #7c3aed);
+        }
+
+        /* ════════════════════════════════════════════
+       TYPOGRAPHY
+    ════════════════════════════════════════════ */
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--ink);
+            line-height: 1.2;
+            margin-bottom: 8px;
+        }
+
+        h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--ink);
+            margin: 32px 0 10px;
+            padding-bottom: 6px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        h3 {
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin: 20px 0 6px;
+        }
+
+        p {
+            color: var(--ink2);
+            margin-bottom: 12px;
+            font-size: .95rem;
+        }
+
+        ul,
+        ol {
+            padding-left: 20px;
+            color: var(--ink2);
+            font-size: .95rem;
+            margin-bottom: 12px;
+        }
+
+        li {
+            margin-bottom: 5px;
+        }
+
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            background: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-size: .82em;
+            color: #7c3aed;
+        }
+
+        pre {
+            background: #0f172a;
+            color: #e2e8f0;
+            border-radius: var(--radius);
+            padding: 20px 22px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .82rem;
+            line-height: 1.6;
+            margin: 16px 0;
+        }
+
+        pre .kw {
+            color: #93c5fd;
+        }
+
+        pre .fn {
+            color: #86efac;
+        }
+
+        pre .str {
+            color: #fde68a;
+        }
+
+        pre .cm {
+            color: #64748b;
+            font-style: italic;
+        }
+
+        pre .hl {
+            color: #f472b6;
+        }
+
+        /* ════════════════════════════════════════════
+       COMPONENTS
+    ════════════════════════════════════════════ */
+
+        /* Cover hero */
+        .cover-hero {
+            text-align: center;
+            padding: 24px 0 32px;
+        }
+
+        .cover-logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #3b82f6, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.1;
+            margin-bottom: 4px;
+        }
+
+        .cover-tagline {
+            font-size: 1rem;
+            color: var(--ink3);
+            font-weight: 500;
+            letter-spacing: .03em;
+            margin-bottom: 24px;
+        }
+
+        .cover-meta {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+            margin-bottom: 36px;
+        }
+
+        .meta-chip {
+            background: #f1f5f9;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: .82rem;
+            font-weight: 600;
+            color: var(--ink2);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .meta-chip span {
+            color: var(--accent);
+        }
+
+        /* Stats row */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 14px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #3b82f6, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            font-size: .72rem;
+            color: var(--ink3);
+            font-weight: 600;
+            margin-top: 2px;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+        }
+
+        /* Badge */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: .72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+        }
+
+        .badge-blue {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .badge-purple {
+            background: #ede9fe;
+            color: #6d28d9;
+        }
+
+        .badge-green {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-red {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-yellow {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        /* Architecture diagram */
+        .arch-diagram {
+            background: #0f172a;
+            border-radius: var(--radius);
+            padding: 24px 28px;
+            margin: 20px 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: .8rem;
+            color: #94a3b8;
+            line-height: 2;
+            overflow-x: auto;
+        }
+
+        .arch-diagram .box {
+            color: #93c5fd;
+        }
+
+        .arch-diagram .arrow {
+            color: #475569;
+        }
+
+        .arch-diagram .label {
+            color: #86efac;
+        }
+
+        .arch-diagram .accent {
+            color: #f472b6;
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .87rem;
+            margin: 16px 0;
+        }
+
+        th {
+            background: #f1f5f9;
+            padding: 10px 14px;
+            text-align: left;
+            font-weight: 700;
+            font-size: .78rem;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            color: var(--ink3);
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #f1f5f9;
+            color: var(--ink2);
+            vertical-align: top;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Callout box */
+        .callout {
+            display: flex;
+            gap: 14px;
+            padding: 14px 18px;
+            border-radius: var(--radius);
+            margin: 16px 0;
+            border-left: 4px solid;
+        }
+
+        .callout-icon {
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .callout-body {
+            font-size: .88rem;
+            color: var(--ink2);
+        }
+
+        .callout-body strong {
+            font-weight: 700;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .callout.info {
+            background: #eff6ff;
+            border-color: #3b82f6;
+        }
+
+        .callout.tip {
+            background: #f0fdf4;
+            border-color: #22c55e;
+        }
+
+        .callout.warn {
+            background: #fffbeb;
+            border-color: #f59e0b;
+        }
+
+        /* Flow steps */
+        .flow {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            margin: 16px 0;
+            position: relative;
+        }
+
+        .flow::before {
+            content: '';
+            position: absolute;
+            left: 17px;
+            top: 20px;
+            width: 2px;
+            bottom: 20px;
+            background: var(--border);
+        }
+
+        .flow-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 10px 0;
+            position: relative;
+        }
+
+        .flow-num {
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+            background: linear-gradient(135deg, #3b82f6, #7c3aed);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: .82rem;
+            z-index: 1;
+        }
+
+        .flow-content {
+            padding-top: 6px;
+        }
+
+        .flow-title {
+            font-weight: 700;
+            color: var(--ink);
+            font-size: .9rem;
+            margin-bottom: 2px;
+        }
+
+        .flow-desc {
+            font-size: .84rem;
+            color: var(--ink2);
+        }
+
+        /* Two-col layout */
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 16px 0;
+        }
+
+        .card {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+        }
+
+        .card-title {
+            font-weight: 700;
+            font-size: .88rem;
+            color: var(--ink);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Divider */
+        hr {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 24px 0;
+        }
+
+        /* ════════════════════════════════════════════
+       RESPONSIVE
+    ════════════════════════════════════════════ */
+        @media (max-width: 800px) {
+            .toc-nav {
+                display: none;
+            }
+
+            .doc-wrap {
+                margin-left: 0;
+                padding: 20px 16px 60px;
+            }
+
+            .page {
+                padding: 32px 22px;
+                border-radius: 12px;
+            }
+
+            .stats-row {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .two-col {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ══ ToC Sidebar ════════════════════════════════════════════ -->
+    <nav class="toc-nav">
+        <div class="toc-logo">🎓 Agent Aadhi</div>
+
+        <span class="toc-section-label">Pages</span>
+        <a class="toc-link h1" href="#page1">1. Project Overview</a>
+        <a class="toc-link h2" href="#overview">Overview</a>
+        <a class="toc-link h2" href="#goals">Goals & Scope</a>
+
+        <a class="toc-link h1" href="#page2">2. System Architecture</a>
+        <a class="toc-link h2" href="#tech-stack">Tech Stack</a>
+        <a class="toc-link h2" href="#agents">Multi-Agent Design</a>
+
+        <a class="toc-link h1" href="#page3">3. Feature Walkthrough</a>
+        <a class="toc-link h2" href="#diagnostic">Diagnostic Flow</a>
+        <a class="toc-link h2" href="#study-mode">Study Mode</a>
+
+        <a class="toc-link h1" href="#page4">4. Code Reference</a>
+        <a class="toc-link h2" href="#routes">API Routes</a>
+        <a class="toc-link h2" href="#key-funcs">Key Functions</a>
+
+        <a class="toc-link h1" href="#page5">5. Deployment & Roadmap</a>
+        <a class="toc-link h2" href="#setup">Setup Guide</a>
+        <a class="toc-link h2" href="#roadmap">Roadmap</a>
+
+        <a class="print-btn" onclick="window.print()">🖨️ Print / Save PDF</a>
+    </nav>
+
+    <!-- ══ Document Body ══════════════════════════════════════════ -->
+    <main class="doc-wrap">
+
+        <!-- ╔══════════════════════════════════════════════════════════╗
+       ║  PAGE 1 — PROJECT OVERVIEW                               ║
+       ╚══════════════════════════════════════════════════════════╝ -->
+        <section class="page" id="page1" data-page="Page 1 of 5">
+
+            <div class="cover-hero">
+                <div class="cover-logo">Agent Aadhi</div>
+                <div class="cover-tagline">Adaptive AI Tutor for Operating Systems · Technical Documentation</div>
+
+                <div class="cover-meta">
+                    <div class="meta-chip">📅 <span>February 2026</span></div>
+                    <div class="meta-chip">⚙️ Version <span>1.0</span></div>
+                    <div class="meta-chip">🐍 Python <span>3.11+</span></div>
+                    <div class="meta-chip">⚡ FastAPI <span>+ OpenAI</span></div>
+                </div>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-value">5</div>
+                    <div class="stat-label">OS Units</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">AI Agents</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">3</div>
+                    <div class="stat-label">Bloom's Levels</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">SSE</div>
+                    <div class="stat-label">Real-time Chat</div>
+                </div>
+            </div>
+
+            <h2 id="overview">1.1 What is Agent Aadhi?</h2>
+            <p>
+                <strong>Agent Aadhi</strong> is a locally-hosted intelligent tutoring system (ITS) for the subject of
+                <em>Operating Systems</em>. It uses a multi-agent cognitive architecture powered by the <strong>OpenAI
+                    GPT-4o-mini</strong>
+                model to personalise every aspect of the learning experience — from the diagnostic test to real-time
+                conversational lessons.
+            </p>
+            <p>
+                Unlike static e-learning platforms, Agent Aadhi adapts its teaching style and content depth based on
+                each
+                student's diagnostic score, mapping them to a level on <strong>Bloom's Taxonomy of Cognitive
+                    Objectives</strong>.
+                The result is a one-on-one tutoring session that feels like having a personal teacher available 24/7.
+            </p>
+
+            <div class="callout info">
+                <div class="callout-icon">💡</div>
+                <div class="callout-body">
+                    <strong>Core Principle</strong>
+                    The app never shows the same lesson twice. Every lesson, quiz, and study session is AI-generated at
+                    runtime,
+                    ensuring fresh, contextually-appropriate content for the student's exact cognitive level.
+                </div>
+            </div>
+
+            <h2 id="goals">1.2 Goals &amp; Scope</h2>
+
+            <div class="two-col">
+                <div class="card">
+                    <div class="card-title">🎯 Primary Goals</div>
+                    <ul>
+                        <li>Assess prior OS knowledge via adaptive quiz</li>
+                        <li>Generate personalised lessons per Bloom's level</li>
+                        <li>Provide a ChatGPT-style interactive study mode</li>
+                        <li>Track student progress unit by unit</li>
+                        <li>Give immediate AI feedback on quiz answers</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <div class="card-title">📚 Syllabus Covered</div>
+                    <ul>
+                        <li><strong>Unit I</strong> — OS Overview &amp; Structures</li>
+                        <li><strong>Unit II</strong> — Process Management</li>
+                        <li><strong>Unit III</strong> — Synchronisation &amp; Deadlocks</li>
+                        <li><strong>Unit IV</strong> — Memory Management</li>
+                        <li><strong>Unit V</strong> — File System Management</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h2>1.3 Bloom's Taxonomy Mapping</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Score Range</th>
+                        <th>Level</th>
+                        <th>Bloom's Verbs</th>
+                        <th>Teaching Style</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="badge badge-red">0 – 49</span></td>
+                        <td>K1-K2 Foundational</td>
+                        <td>Remember, Understand</td>
+                        <td>Definitions, simple analogies, worked examples</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-yellow">50 – 79</span></td>
+                        <td>K3-K4 Intermediate</td>
+                        <td>Apply, Analyse</td>
+                        <td>Case studies, compare &amp; contrast, problem solving</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-green">80 – 100</span></td>
+                        <td>K5-K6 Advanced</td>
+                        <td>Evaluate, Create</td>
+                        <td>Design challenges, edge cases, system trade-offs</td>
+                    </tr>
+                </tbody>
+            </table>
+
+        </section>
+
+        <!-- ╔══════════════════════════════════════════════════════════╗
+       ║  PAGE 2 — SYSTEM ARCHITECTURE                            ║
+       ╚══════════════════════════════════════════════════════════╝ -->
+        <section class="page" id="page2" data-page="Page 2 of 5">
+
+            <h1>System Architecture</h1>
+            <p>Agent Aadhi follows a clean, layered architecture: a FastAPI web server that orchestrates four
+                specialist AI agents, each responsible for a different cognitive task.</p>
+
+            <h2 id="tech-stack">2.1 Technology Stack</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Layer</th>
+                        <th>Technology</th>
+                        <th>Purpose</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Web Framework</td>
+                        <td><code>FastAPI 0.110+</code></td>
+                        <td>Async HTTP server, routing, SSE streaming</td>
+                    </tr>
+                    <tr>
+                        <td>ASGI Server</td>
+                        <td><code>Uvicorn</code></td>
+                        <td>High-performance ASGI runner</td>
+                    </tr>
+                    <tr>
+                        <td>Templating</td>
+                        <td><code>Jinja2</code></td>
+                        <td>Server-side HTML rendering</td>
+                    </tr>
+                    <tr>
+                        <td>AI Models</td>
+                        <td><code>GPT-4o-mini</code></td>
+                        <td>All NLP tasks (quiz, lesson, feedback)</td>
+                    </tr>
+                    <tr>
+                        <td>HTTP Client</td>
+                        <td><code>httpx (async)</code></td>
+                        <td>Non-blocking OpenAI API calls &amp; streaming</td>
+                    </tr>
+                    <tr>
+                        <td>Sessions</td>
+                        <td>In-memory dict</td>
+                        <td>Cookie-based session state per user</td>
+                    </tr>
+                    <tr>
+                        <td>Markdown</td>
+                        <td><code>marked.js v9</code></td>
+                        <td>Client-side Markdown → HTML rendering</td>
+                    </tr>
+                    <tr>
+                        <td>Fonts / UI</td>
+                        <td>Google Fonts, Vanilla CSS</td>
+                        <td>Inter + Space Grotesk, glassmorphism theme</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2 id="agents">2.2 Multi-Agent Architecture</h2>
+            <p>The system is built around <strong>4 specialised AI agents</strong>, each with a single responsibility.
+                They are all stateless async functions that call the OpenAI Chat Completions API with carefully crafted
+                system prompts.</p>
+
+            <div class="arch-diagram">
+                <span class="box">┌─────────────────────────────────────────────────────────┐</span>
+                <span class="box">│ FastAPI (main.py) │</span>
+                <span class="box">│ Routes: /, /diagnostic, /study/*, /api/chat/*, ... │</span>
+                <span class="box">└──────────┬──────────┬────────────┬──────────────────────┘</span>
+                <span class="arrow">│ │ │ │</span>
+                <span class="label">assessment</span> <span class="label">instruction</span> <span
+                    class="label">adaptation</span> <span class="label">feedback</span>
+                <span class="arrow">│ │ │ │</span>
+                <span class="box">┌──────────┴──┐ ┌───────┴───┐ ┌──────┴──────┐ ┌──────────┴──┐</span>
+                <span class="box">│ generate_ │ │ generate_ │ │ decide_next │ │ generate_ │</span>
+                <span class="box">│ diagnostic │ │ instruction│ │ _action │ │ feedback │</span>
+                <span class="box">│ evaluate_ │ │ │ │ │ │ │</span>
+                <span class="box">│ answers │ │ │ │ │ │ │</span>
+                <span class="box">└──────────┬──┘ └───────┬───┘ └──────┬──────┘ └──────────┬──┘</span>
+                <span class="arrow">└──────────┴────────────┴──────────────────┘</span>
+                <span class="arrow">│</span>
+                <span class="accent">OpenAI GPT-4o-mini (chat_completion / stream)</span>
+            </div>
+
+            <h2>2.3 Agent Responsibilities</h2>
+            <div class="two-col">
+                <div class="card">
+                    <div class="card-title">🔍 Assessment Agent</div>
+                    <p style="font-size:.84rem;color:var(--ink2);margin:0">
+                        Generates MCQ quizzes for any list of unit topics using OpenAI.
+                        Also evaluates submitted answers and produces a structured score report (JSON).
+                        Outputs: raw quiz JSON, score percentage.</p>
+                </div>
+                <div class="card">
+                    <div class="card-title">📖 Instruction Agent</div>
+                    <p style="font-size:.84rem;color:var(--ink2);margin:0">
+                        Takes a unit title + Bloom's level and generates a complete AI lesson:
+                        concept explanation, real-world examples, and a closing question.
+                        Called in parallel for all 5 units after the diagnostic.</p>
+                </div>
+                <div class="card">
+                    <div class="card-title">🧭 Adaptation Agent</div>
+                    <p style="font-size:.84rem;color:var(--ink2);margin:0">
+                        Receives a quiz score and unit title; decides the next pedagogical action —
+                        e.g. "Revise fundamentals", "Proceed to next unit", or "Challenge exercises".
+                        Informs the progress dashboard.</p>
+                </div>
+                <div class="card">
+                    <div class="card-title">💬 Feedback Agent</div>
+                    <p style="font-size:.84rem;color:var(--ink2);margin:0">
+                        Given raw quiz + student answers + score, produces personalised narrative
+                        feedback: what the student understood, what needs work, and specific
+                        corrections. Shown on the Progress page.</p>
+                </div>
+            </div>
+
+            <h2>2.4 Project Directory Structure</h2>
+            <pre>AI TUTOR/
+├── <span class="kw">app/</span>
+│   ├── <span class="fn">main.py</span>            <span class="cm"># FastAPI app, all routes</span>
+│   ├── <span class="kw">agents/</span>
+│   │   ├── <span class="fn">assessment.py</span>  <span class="cm"># Quiz generation + evaluation</span>
+│   │   ├── <span class="fn">instruction.py</span> <span class="cm"># Lesson generation</span>
+│   │   ├── <span class="fn">adaptation.py</span>  <span class="cm"># Next-action recommendation</span>
+│   │   └── <span class="fn">feedback.py</span>    <span class="cm"># Personalised feedback</span>
+│   ├── <span class="kw">utils/</span>
+│   │   └── <span class="fn">openai_client.py</span> <span class="cm"># chat_completion + SSE stream</span>
+│   ├── <span class="kw">data/</span>
+│   │   └── <span class="fn">syllabus.json</span>    <span class="cm"># 5 unit definitions</span>
+│   ├── <span class="kw">templates/</span>           <span class="cm"># Jinja2 HTML templates</span>
+│   └── <span class="kw">static/</span>
+│       └── <span class="fn">style.css</span>        <span class="cm"># Premium dark theme</span>
+├── <span class="fn">.env</span>                   <span class="cm"># OPENAI_API_KEY (never commit)</span>
+└── <span class="fn">requirements.txt</span>       <span class="cm"># Python dependencies</span></pre>
+
+        </section>
+
+        <!-- ╔══════════════════════════════════════════════════════════╗
+       ║  PAGE 3 — FEATURE WALKTHROUGH                            ║
+       ╚══════════════════════════════════════════════════════════╝ -->
+        <section class="page" id="page3" data-page="Page 3 of 5">
+
+            <h1>Feature Walkthrough</h1>
+            <p>This page traces the complete student journey from first visit to completing a personalised study
+                session.</p>
+
+            <h2 id="diagnostic">3.1 Diagnostic Quiz Flow</h2>
+
+            <div class="flow">
+                <div class="flow-step">
+                    <div class="flow-num">1</div>
+                    <div class="flow-content">
+                        <div class="flow-title">Student visits <code>/diagnostic</code></div>
+                        <div class="flow-desc">The Assessment Agent generates 10 MCQ questions covering all 5 OS units
+                            using OpenAI. Questions are structured as JSON with <code>question</code>,
+                            <code>choices</code> (A–D), and <code>answer</code> keys. Stored in session.</div>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-num">2</div>
+                    <div class="flow-content">
+                        <div class="flow-title">Student answers &amp; submits</div>
+                        <div class="flow-desc">Custom radio-button UI with a live progress bar (updated on each answer).
+                            Submit button stays disabled until all questions are answered. Answers POSTed as form data
+                            to <code>/diagnostic/submit</code>.</div>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-num">3</div>
+                    <div class="flow-content">
+                        <div class="flow-title">Score extraction &amp; level assignment</div>
+                        <div class="flow-desc">The Assessment Agent evaluates answers → returns a JSON score report.
+                            <code>_extract_score()</code> robustly parses the score (handles JSON, plain text with
+                            <code>%</code>, and number extraction). Level mapped: &lt;50 → K1-K2, 50–79 → K3-K4, ≥80 →
+                            K5-K6.</div>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-num">4</div>
+                    <div class="flow-content">
+                        <div class="flow-title">Parallel lesson generation</div>
+                        <div class="flow-desc">Using <code>asyncio.gather()</code>, the Instruction Agent is called
+                            <em>simultaneously</em> for all 5 units at the student's cognitive level. This generates a
+                            complete personalised curriculum in parallel (≈same time as 1 request).</div>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-num">5</div>
+                    <div class="flow-content">
+                        <div class="flow-title">Redirect to Study Mode <code>/study/diagnostic</code></div>
+                        <div class="flow-desc">The student enters the ChatGPT-style interactive study session. Agent
+                            Aadhi automatically sends an opening message summarising their score and begins teaching
+                            Unit I.</div>
+                    </div>
+                </div>
+            </div>
+
+            <h2 id="study-mode">3.2 Study Mode (ChatGPT-Style)</h2>
+            <p>The study mode is the centrepiece of Agent Aadhi. It is a full-screen conversational interface with
+                real-time streaming responses.</p>
+
+            <div class="two-col">
+                <div class="card">
+                    <div class="card-title">🖥️ Layout</div>
+                    <ul style="font-size:.84rem">
+                        <li><strong>Left sidebar</strong> — score chip, Bloom's level, unit links</li>
+                        <li><strong>Chat header</strong> — current topic + level badge</li>
+                        <li><strong>Message area</strong> — scrollable chat feed</li>
+                        <li><strong>Input bar</strong> — textarea with auto-resize</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <div class="card-title">⚡ SSE Streaming</div>
+                    <ul style="font-size:.84rem">
+                        <li>Server: <code>StreamingResponse</code> yields <code>data: token\n\n</code></li>
+                        <li>Client: <code>ReadableStream</code> reader accumulates tokens</li>
+                        <li>During stream: raw text + blinking cursor</li>
+                        <li>On complete: <code>marked.parse()</code> renders Markdown</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="callout tip">
+                <div class="callout-icon">✅</div>
+                <div class="callout-body">
+                    <strong>Space-token fix</strong>
+                    OpenAI streams single <code>" "</code> (space) tokens as separate SSE events.
+                    The parser uses <code>line.slice(6)</code> (not <code>.trim()</code>) to preserve these,
+                    preventing words from being squashed together (e.g. <code>Hellothere!</code> →
+                    <code>Hello there!</code>).
+                </div>
+            </div>
+
+            <div class="callout info">
+                <div class="callout-icon">📝</div>
+                <div class="callout-body">
+                    <strong>Markdown Rendering</strong>
+                    The AI's responses use GitHub-Flavoured Markdown. While streaming, the bubble shows raw plain text
+                    (pre-wrap). When the stream ends, <code>marked.parse()</code> converts the full text to rich HTML:
+                    headings (<code>###</code>), lists, <code>**bold**</code>, <code>`code`</code>, <code>---</code>
+                    rules, blockquotes.
+                </div>
+            </div>
+
+            <h2>3.3 Formative Quiz Flow (Unit-level)</h2>
+            <p>Students can take a unit-specific quiz at any time via <code>/topic/{unit_id}/quiz</code>. After
+                submission:</p>
+            <ol>
+                <li>Assessment Agent evaluates answers and returns personalised feedback</li>
+                <li>Adaptation Agent recommends the next action based on score</li>
+                <li>Feedback Agent writes a narrative summary of performance</li>
+                <li>Student is redirected to <code>/study/{unit_id}</code> — the chat-based tutor session for that
+                    specific unit with score context pre-loaded into the system prompt</li>
+            </ol>
+
+            <h2>3.4 My Lessons &amp; Progress</h2>
+            <p>The <strong>"My Lessons"</strong> nav link (<code>/learn</code>) returns users to their personalised
+                curriculum at any time. If no session exists, it regenerates lessons at the stored level. The
+                <strong>Progress</strong> page (<code>/progress</code>) shows the full session context including last
+                scores, feedback, and adaptation recommendations.</p>
+
+        </section>
+
+        <!-- ╔══════════════════════════════════════════════════════════╗
+       ║  PAGE 4 — CODE REFERENCE                                 ║
+       ╚══════════════════════════════════════════════════════════╝ -->
+        <section class="page" id="page4" data-page="Page 4 of 5">
+
+            <h1>Code Reference</h1>
+
+            <h2 id="routes">4.1 API Routes</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Method</th>
+                        <th>Path</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="badge badge-green">GET</span></td>
+                        <td><code>/</code></td>
+                        <td>Home page — syllabus unit cards</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-green">GET</span></td>
+                        <td><code>/diagnostic</code></td>
+                        <td>Generate &amp; display diagnostic quiz</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-blue">POST</span></td>
+                        <td><code>/diagnostic/submit</code></td>
+                        <td>Evaluate, score, generate lessons, redirect to study</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-green">GET</span></td>
+                        <td><code>/diagnostic/result</code></td>
+                        <td>Results + tabbed lesson dashboard</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-green">GET</span></td>
+                        <td><code>/study/diagnostic</code></td>
+                        <td>ChatGPT chat — full curriculum tutor</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-green">GET</span></td>
+                        <td><code>/study/{unit_id}</code></td>
+                        <td>ChatGPT chat — single unit tutor</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-blue">POST</span></td>
+                        <td><code>/api/chat/{key}</code></td>
+                        <td>SSE streaming chat endpoint</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-green">GET</span></td>
+                        <td><code>/learn</code></td>
+                        <td>Revisit AI curriculum (regenerates if expired)</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-green">GET</span></td>
+                        <td><code>/topic/{unit_id}</code></td>
+                        <td>AI lesson for a single unit</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-green">GET</span></td>
+                        <td><code>/topic/{unit_id}/quiz</code></td>
+                        <td>Generate formative quiz for unit</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-blue">POST</span></td>
+                        <td><code>/topic/{unit_id}/quiz/submit</code></td>
+                        <td>Evaluate quiz, redirect to unit study</td>
+                    </tr>
+                    <tr>
+                        <td><span class="badge badge-green">GET</span></td>
+                        <td><code>/progress</code></td>
+                        <td>Progress dashboard</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2 id="key-funcs">4.2 Key Functions</h2>
+
+            <h3>_parse_quiz_json(raw)</h3>
+            <p>Robust parser for LLM-generated quiz JSON. Strips markdown code fences, handles both list and dict choice
+                formats, normalises answer keys to uppercase, and wraps single-question responses.</p>
+            <pre><span class="cm"># Strips ```json fences, parses, normalises</span>
+<span class="kw">def</span> <span class="fn">_parse_quiz_json</span>(raw: str) <span class="kw">-></span> list[dict]:
+    cleaned = re.sub(<span class="str">r"```(?:json)?"</span>, <span class="str">""</span>, raw).strip()
+    data = json.loads(cleaned)          <span class="cm"># may be list or dict</span>
+    <span class="cm"># → returns [{question, choices{A:..}, answer}, ...]</span></pre>
+
+            <h3>_extract_score(result_text)</h3>
+            <p>Extracts a 0–100 integer score from the Assessment Agent's evaluation response. Handles three formats:
+                JSON with a <code>score</code> key, plain text with <code>%</code> symbol, and bare integers. Falls back
+                to 50 on failure.</p>
+
+            <h3>chat_completion_stream(messages)</h3>
+            <p>Async generator in <code>utils/openai_client.py</code>. Opens a streaming HTTP connection to
+                <code>api.openai.com/v1/chat/completions</code> with <code>stream: true</code>, iterates SSE lines,
+                extracts <code>delta.content</code> from each chunk, and yields plain string tokens.</p>
+            <pre><span class="kw">async def</span> <span class="fn">chat_completion_stream</span>(messages, ...):
+    payload = {<span class="str">"stream"</span>: <span class="hl">True</span>, ...}
+    <span class="kw">async with</span> client.stream(<span class="str">"POST"</span>, url, ...) <span class="kw">as</span> resp:
+        <span class="kw">async for</span> line <span class="kw">in</span> resp.aiter_lines():
+            chunk = json.loads(line[<span class="str">6:</span>])       <span class="cm"># strip "data: "</span>
+            <span class="kw">yield</span> chunk[<span class="str">"choices"</span>][<span class="str">0</span>][<span class="str">"delta"</span>][<span class="str">"content"</span>]</pre>
+
+            <h3>parseSseLine(line) — JavaScript</h3>
+            <p>Client-side SSE parser. Uses <code>line.slice(6)</code> (not <code>.trim()</code>) to preserve
+                single-space tokens that OpenAI sends between words — the fix for the "words squashed together" bug.</p>
+            <pre><span class="cm">// "data: hello" → "hello"   |   "data:  " → " " ✓</span>
+<span class="kw">function</span> <span class="fn">parseSseLine</span>(line) {
+  <span class="kw">if</span> (!line.startsWith(<span class="str">'data:'</span>)) <span class="kw">return null</span>;
+  <span class="kw">const</span> raw = line.slice(<span class="hl">6</span>);             <span class="cm">// skip "data: " (6 chars)</span>
+  <span class="kw">if</span> (raw === <span class="str">'[DONE]'</span>) <span class="kw">return</span> <span class="str">'[DONE]'</span>;
+  <span class="kw">return</span> raw.replace(<span class="str">/\\n/g</span>, <span class="str">'\n'</span>);      <span class="cm">// restore newlines</span>
+}</pre>
+
+            <h2>4.3 Session State Schema</h2>
+            <pre><span class="cm"># Per-user session stored in SESSIONS dict (key = sid cookie)</span>
+sess = {
+  <span class="str">"level"</span>:             <span class="str">"K3-K4"</span>,           <span class="cm"># Bloom's level</span>
+  <span class="str">"diagnostic_result"</span>: {<span class="str">"score"</span>: 72, ...}, <span class="cm"># score report</span>
+  <span class="str">"diagnostic_quiz_raw"</span>: <span class="str">"..."</span>,           <span class="cm"># raw LLM output</span>
+  <span class="str">"lessons"</span>: [                              <span class="cm"># 5 AI lessons</span>
+    {<span class="str">"id"</span>: 1, <span class="str">"title"</span>: <span class="str">"..."</span>, <span class="str">"content"</span>: <span class="str">"..."</span>},
+    ...
+  ],
+  <span class="str">"last_result"</span>: {<span class="str">"score"</span>: 0, <span class="str">"feedback"</span>: <span class="str">"..."</span>},
+  <span class="str">"chats"</span>: {},                              <span class="cm"># (reserved)</span>
+  <span class="str">"progress"</span>: {},                           <span class="cm"># unit scores</span>
+}</pre>
+
+        </section>
+
+        <!-- ╔══════════════════════════════════════════════════════════╗
+       ║  PAGE 5 — DEPLOYMENT & ROADMAP                           ║
+       ╚══════════════════════════════════════════════════════════╝ -->
+        <section class="page" id="page5" data-page="Page 5 of 5">
+
+            <h1>Deployment &amp; Roadmap</h1>
+
+            <h2 id="setup">5.1 Local Setup Guide</h2>
+
+            <div class="flow">
+                <div class="flow-step">
+                    <div class="flow-num">1</div>
+                    <div class="flow-content">
+                        <div class="flow-title">Clone &amp; create virtual environment</div>
+                        <pre style="margin-top:8px">cd "AI TUTOR"
+python -m venv .venv
+.venv\Scripts\activate          <span class="cm"># Windows</span>
+source .venv/bin/activate       <span class="cm"># Mac/Linux</span></pre>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-num">2</div>
+                    <div class="flow-content">
+                        <div class="flow-title">Install dependencies</div>
+                        <pre style="margin-top:8px">pip install -r requirements.txt</pre>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-num">3</div>
+                    <div class="flow-content">
+                        <div class="flow-title">Set your OpenAI API key</div>
+                        <pre style="margin-top:8px"><span class="cm"># Create .env in project root:</span>
+OPENAI_API_KEY=sk-...your-key-here...
+OPENAI_MODEL=gpt-4o-mini</pre>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-num">4</div>
+                    <div class="flow-content">
+                        <div class="flow-title">Start the server</div>
+                        <pre style="margin-top:8px">.venv\Scripts\uvicorn app.main:app --host 0.0.0.0 --port 8000</pre>
+                    </div>
+                </div>
+                <div class="flow-step">
+                    <div class="flow-num">5</div>
+                    <div class="flow-content">
+                        <div class="flow-title">Open in browser</div>
+                        <div class="flow-desc">Navigate to <code>http://localhost:8000</code></div>
+                    </div>
+                </div>
+            </div>
+
+            <h2>5.2 Requirements</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Package</th>
+                        <th>Version</th>
+                        <th>Role</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>fastapi</code></td>
+                        <td>≥ 0.110</td>
+                        <td>Web framework</td>
+                    </tr>
+                    <tr>
+                        <td><code>uvicorn</code></td>
+                        <td>≥ 0.29</td>
+                        <td>ASGI server</td>
+                    </tr>
+                    <tr>
+                        <td><code>jinja2</code></td>
+                        <td>≥ 3.1</td>
+                        <td>HTML templating</td>
+                    </tr>
+                    <tr>
+                        <td><code>python-multipart</code></td>
+                        <td>any</td>
+                        <td>Form data parsing (required by FastAPI)</td>
+                    </tr>
+                    <tr>
+                        <td><code>httpx</code></td>
+                        <td>≥ 0.27</td>
+                        <td>Async OpenAI client + SSE streaming</td>
+                    </tr>
+                    <tr>
+                        <td><code>python-dotenv</code></td>
+                        <td>≥ 1.0</td>
+                        <td>Load <code>.env</code> variables</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="callout warn">
+                <div class="callout-icon">⚠️</div>
+                <div class="callout-body">
+                    <strong>Security Note</strong>
+                    The current session store is in-memory (a plain Python dict). It is reset every time the server
+                    restarts and is not suitable for multi-user production deployment. For production, replace with
+                    Redis or a database-backed session store.
+                </div>
+            </div>
+
+            <h2 id="roadmap">5.3 Known Issues &amp; Resolved Bugs</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Issue</th>
+                        <th>Status</th>
+                        <th>Fix</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Radio buttons not grouping (diagnostic)</td>
+                        <td><span class="badge badge-green">Fixed</span></td>
+                        <td>Captured outer loop index as <code>q_idx</code> in Jinja2</td>
+                    </tr>
+                    <tr>
+                        <td><code>python-multipart</code> missing → 500 on submit</td>
+                        <td><span class="badge badge-green">Fixed</span></td>
+                        <td>Added to <code>requirements.txt</code></td>
+                    </tr>
+                    <tr>
+                        <td>Quiz JSON wrapped in markdown code fences</td>
+                        <td><span class="badge badge-green">Fixed</span></td>
+                        <td><code>_parse_quiz_json</code> strips fences before parsing</td>
+                    </tr>
+                    <tr>
+                        <td>Words squashed in chat (missing spaces)</td>
+                        <td><span class="badge badge-green">Fixed</span></td>
+                        <td>SSE parser uses <code>slice(6)</code> not <code>.trim()</code></td>
+                    </tr>
+                    <tr>
+                        <td>Markdown shown as raw <code>###</code> text</td>
+                        <td><span class="badge badge-green">Fixed</span></td>
+                        <td>Integrated <code>marked.js v9</code> CDN, render on stream end</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2>5.4 Feature Roadmap</h2>
+            <div class="two-col">
+                <div class="card">
+                    <div class="card-title">🔜 Near-term</div>
+                    <ul style="font-size:.84rem">
+                        <li>Persistent database session store (SQLite / Redis)</li>
+                        <li>User authentication &amp; multi-student accounts</li>
+                        <li>Progress charts with Chart.js (scores per unit over time)</li>
+                        <li>Mobile-responsive study chat sidebar</li>
+                        <li>Export progress report as PDF</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <div class="card-title">🔭 Long-term</div>
+                    <ul style="font-size:.84rem">
+                        <li>Voice input / text-to-speech responses</li>
+                        <li>Spaced repetition scheduler for weak topics</li>
+                        <li>Multi-subject support (DS, CN, DBMS)</li>
+                        <li>LMS integration (Moodle / Google Classroom)</li>
+                        <li>Admin dashboard for faculty to track class-wide analytics</li>
+                    </ul>
+                </div>
+            </div>
+
+            <hr />
+
+            <p style="text-align:center;color:var(--ink3);font-size:.82rem;margin-top:8px">
+                Agent Aadhi · Built with FastAPI + OpenAI GPT-4o-mini · February 2026<br />
+                <em>Adaptive • Personalised • Conversational</em>
+            </p>
+
+        </section>
+
+    </main>
+
+    <!-- Active ToC highlight on scroll -->
+    <script>
+        const sections = document.querySelectorAll('[id]');
+        const links = document.querySelectorAll('.toc-link');
+
+        const obs = new IntersectionObserver(entries => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    links.forEach(l => l.classList.remove('active'));
+                    const match = document.querySelector(`.toc-link[href="#${e.target.id}"]`);
+                    if (match) match.classList.add('active');
+                }
+            });
+        }, { threshold: 0.3 });
+
+        sections.forEach(s => obs.observe(s));
+    </script>
+
+</body>
+
+</html>

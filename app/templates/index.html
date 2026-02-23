@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-header animate-in">
+  <div class="badge">🎓 Agent Aadhi</div>
+  <h1>Operating Systems</h1>
+  <p>Select a unit to study, or take the diagnostic quiz to discover your personalised learning level.</p>
+</div>
+
+<!-- Stats Row -->
+<div class="stats-row animate-in">
+  <div class="stat-tile">
+    <div class="stat-num">{{ units|length }}</div>
+    <div class="stat-lbl">Units</div>
+  </div>
+  <div class="stat-tile">
+    <div class="stat-num">47</div>
+    <div class="stat-lbl">Hours</div>
+  </div>
+  <div class="stat-tile">
+    <div class="stat-num">AI</div>
+    <div class="stat-lbl">Adaptive</div>
+  </div>
+</div>
+
+<!-- Syllabus -->
+<div class="syllabus-grid">
+  {% for u in units %}
+  <a class="unit-card animate-in" href="/topic/{{ u.id }}">
+    <div class="unit-num">{{ u.id }}</div>
+    <div class="unit-info">
+      <div class="unit-title">{{ u.title }}</div>
+      <div class="unit-meta">{{ u.hours }} hours &nbsp;·&nbsp; Click to study</div>
+    </div>
+    <span class="unit-arrow">→</span>
+  </a>
+  {% endfor %}
+</div>
+
+<hr class="divider" />
+
+<div class="btn-group animate-in">
+  <a href="/diagnostic" class="btn btn-primary btn-lg">
+    📋 Take Diagnostic Quiz
+  </a>
+</div>
+
+{% endblock %}

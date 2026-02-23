@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="page-header animate-in">
+    <div class="badge">📈 Progress</div>
+    <h1>Your Learning Progress</h1>
+    <p>Track your performance and personalised recommendations.</p>
+</div>
+
+<!-- Current Level -->
+<div class="card animate-in" style="margin-bottom:20px;display:flex;align-items:center;gap:16px;">
+    <span style="font-size:2rem">🎯</span>
+    <div>
+        <div
+            style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:4px">
+            Assigned Level</div>
+        <div style="font-size:1.3rem;font-weight:800;color:var(--text-primary)">
+            {{ session.level or "Not yet assessed" }}
+        </div>
+    </div>
+</div>
+
+{% if session.last_result %}
+<div class="result-feedback animate-in">
+    <h3>🏆 Last Quiz Result</h3>
+    {% if session.last_result.score is defined %}
+    <div
+        style="font-size:2rem;font-weight:800;background:var(--grad-main);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px">
+        {{ session.last_result.score }}%
+    </div>
+    {% endif %}
+    {% if session.last_result.adapt %}
+    <p style="margin-top:10px"><strong style="color:var(--text-primary)">Recommendation:</strong><br />{{
+        session.last_result.adapt }}</p>
+    {% endif %}
+    {% if session.last_result.feedback %}
+    <hr class="divider" />
+    <h3>💬 AI Feedback</h3>
+    <p>{{ session.last_result.feedback }}</p>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if session.last_content %}
+<div class="card animate-in">
+    <div
+        style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:14px">
+        📄 Last Content Preview</div>
+    <div class="content-body" style="max-height:220px;overflow:auto;">{{ session.last_content[:800] }}{% if
+        session.last_content|length > 800 %}…{% endif %}</div>
+</div>
+{% endif %}
+
+{% if not session.level and not session.last_result %}
+<div class="alert alert-info animate-in">
+    ℹ️ You haven't taken any quizzes yet. Start with the diagnostic quiz to get personalised content!
+</div>
+{% endif %}
+
+<div class="btn-group animate-in">
+    <a href="/" class="btn btn-secondary">← Syllabus</a>
+    <a href="/diagnostic" class="btn btn-primary">📋 New Diagnostic</a>
+</div>
+
+{% endblock %}

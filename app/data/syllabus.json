@@ -1,0 +1,9 @@
+{
+  "units": [
+    {"id": 1, "title": "UNIT I - Operating Systems Overview", "hours": 9},
+    {"id": 2, "title": "UNIT II - Process Management", "hours": 9},
+    {"id": 3, "title": "UNIT III - Process Synchronization and Deadlocks", "hours": 9},
+    {"id": 4, "title": "UNIT IV - Memory Management", "hours": 11},
+    {"id": 5, "title": "UNIT V - File Management", "hours": 9}
+  ]
+}
